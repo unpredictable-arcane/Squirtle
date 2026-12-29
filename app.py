@@ -1,4 +1,12 @@
 from flask import Flask
+from models import (
+    init_db,
+    get_all_urls,
+    get_url,
+    insert_url,
+    increment_visit_count,
+    delete_url_by_code
+)
 
 app = Flask(__name__)
 
