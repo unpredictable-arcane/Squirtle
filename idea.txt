@@ -1,0 +1,9 @@
+--> We'll create a simple HTML form, which'll give original URL
+and we'll generate the shortcode on our own using insert utility.
+--> Also, we'll place a increment visit counting in our database.
+ And lastly a table which'll provide all URLs.
+
+And a delete functionality.
+
+
+--> 
