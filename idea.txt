@@ -6,4 +6,10 @@ and we'll generate the shortcode on our own using insert utility.
 And a delete functionality.
 
 
---> 
+--> Now, if anybody will visit the /page, we'll give 
+them a index.html, in which we'll have a simple form that'll take the user's url
+and then enter button to submit that url(which's what the basic usecase of it).
+
+ So, overall 
+ on GET --> index.html page
+and on POST --> we'll get the user's url
