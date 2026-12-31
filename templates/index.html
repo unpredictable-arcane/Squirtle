@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Squirtle: short links</title>
+    <style>
+        :root {
+            --bg: #eef7f9;
+            --surface: #ffffff;
+            --ink: #12303f;
+            --muted: #55727f;
+            --line: #cfe3e9;
+            --water: #2b8fb3;
+            --water-ink: #ffffff;
+            --shell: #c9792b;
+            --danger: #b3321f;
+            --danger-bg: #fdeceb;
+            color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --bg: #0e1f28;
+            --surface: #152b37;
+            --ink: #e6f2f6;
+            --muted: #92b0bc;
+            --line: #26414f;
+            --water: #5bbad9;
+            --water-ink: #08202b;
+            --shell: #e09a52;
+            --danger: #ff9d8e;
+            --danger-bg: #3a1f1b;
+        }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+        line-height: 1.5;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+
+    header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+    header .logo {
+        flex: none;
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        object-position: 50% 50%;
+        border: 2px solid var(--line);
+        border-radius: 18px;
+        box-shadow: 0 6px 18px rgba(18, 48, 63, 0.18);
+    }
+    h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
+    header p { margin: 2px 0 0; color: var(--muted); }
+
+    .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 20px;
+    }
+
+    form.shorten { display: flex; gap: 10px; }
+    form.shorten label { position: absolute; left: -9999px; }
+    input[type="url"] {
+        flex: 1;
+        min-width: 0;
+        padding: 14px 16px;
+        font: inherit;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+    }
+    input[type="url"]::placeholder { color: var(--muted); }
+
+    button {
+        font: inherit;
+        cursor: pointer;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+        padding: 6px 12px;
+    }
+    button.primary {
+        background: var(--water);
+        border-color: var(--water);
+        color: var(--water-ink);
+        font-weight: 600;
+        padding: 14px 22px;
+    }
+    button.danger { color: var(--danger); }
+    button:hover { border-color: var(--water); }
+    :is(input, button, a):focus-visible { outline: 3px solid var(--shell); outline-offset: 2px; }
+
+    .error {
+        margin: 0 0 14px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        color: var(--danger);
+        background: var(--danger-bg);
+    }
+
+    .list-head { display: flex; justify-content: space-between; align-items: baseline; margin: 36px 0 12px; }
+    .list-head h2 { margin: 0; font-size: 1.2rem; }
+    .list-head span { color: var(--muted); font-size: 0.95rem; }
+
+    .table-wrap { overflow-x: auto; padding: 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { font-weight: 600; color: var(--muted); font-size: 0.9rem; }
+    tr:last-child td { border-bottom: 0; }
+    td.visits { font-variant-numeric: tabular-nums; }
+    td.dest { max-width: 260px; }
+    td.dest span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+    td.short a { color: var(--water); font-weight: 600; text-decoration: none; white-space: nowrap; }
+    td.short a:hover { text-decoration: underline; }
+    td.actions { white-space: nowrap; text-align: right; }
+    td.actions form { display: inline; }
+
+    .empty { padding: 32px 20px; text-align: center; color: var(--muted); }
+
+    @media (max-width: 560px) {
+        form.shorten { flex-direction: column; }
+        main { padding-top: 32px; }
+    }
+    </style>
+</head>
+<body>
+    <main>    
+    <header>
+        <img class="logo" src="{{ url_for('static', filename='Squirtle.png') }}"
+            alt="Squirtle artwork" width="72" height="72">
+        <div>
+            <h1>Squirtle</h1>
+            <p>Paste a long link and get a short one.</p>
+        </div>
+    </header>
+
+        <section class="card">
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+        <form class="shorten" method="post" action="/">
+            <label for="url">Link to shorten</label>
+            <input type="url" id="url" name="url" required autofocus
+                placeholder="https://example.com/a/very/long/page"
+                value="{{ request.form.get('url', '') }}">
+            <button class="primary" type="submit">Shorten link</button>
+        </form>
+        </section>
+
+        <div class="list-head">
+        <h2>Your links</h2>
+        <span>{{ all_urls|length }} saved</span>
+        </div>
+
+        <section class="card table-wrap">
+        {% if all_urls %}
+            <table>
+            <thead>
+                <tr>
+                <th scope="col">Short link</th>
+                <th scope="col">Goes to</th>
+                <th scope="col">Visits</th>
+                <th scope="col"><span style="position:absolute;left:-9999px">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for original_url, short_code, visit_count in all_urls %}
+                <tr>
+                <td class="short">
+                    <a href="/{{ short_code }}" target="_blank" rel="noopener">{{ request.host }}/{{ short_code }}</a>
+                </td>
+                <td class="dest"><span title="{{ original_url }}">{{ original_url }}</span></td>
+                <td class="visits">{{ visit_count }}</td>
+                <td class="actions">
+                    <button type="button" data-copy="{{ request.host_url }}{{ short_code }}">Copy</button>
+                    <form method="post" action="/delete/{{ short_code }}"
+                        onsubmit="return confirm('Delete this link? This cannot be undone.');">
+                    <button type="submit" class="danger">Delete</button>
+                    </form>
+                </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            </table>
+        {% else %}
+            <p class="empty">No links yet. Paste a URL above to create your first short link.</p>
+        {% endif %}
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-copy]");
+        if (!button) return;
+        try {
+            await navigator.clipboard.writeText(button.dataset.copy);
+            button.textContent = "Copied";
+            setTimeout(() => { button.textContent = "Copy"; }, 1500);
+        } catch {
+            window.prompt("Copy this link:", button.dataset.copy);
+        }
+        });
+    </script>
+</body>
+</html>
