@@ -13,3 +13,20 @@ and then enter button to submit that url(which's what the basic usecase of it).
  So, overall 
  on GET --> index.html page
 and on POST --> we'll get the user's url
+-->  Now, in the index.html
+ Flask will run index() on the request of '/'..
+ Flask will call get_all_urls() and render the index.html
+
+--> Flow would be.. user will simply paste the URL and click the Shorten link
+   -browser will check for the URL format
+   - form POST to /
+   -flask will validate and then generate the code (short one obv)
+   - Flask will insert the row and redirects back to /
+   -page will reload the new link on the top of table
+   - if URL invalid, flask re-render error and red message
+   - There'll be a click button which use the clipboard API (works on localhost and https), with a prompt fallback...
+
+And ya one Delete one but with a confirm dialog on clicked.. if confirmed 
+simply browser POST to /delete/<code>
+ -- flask delete the row and redirects to / and the row will disappear
+
